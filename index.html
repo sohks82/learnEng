@@ -194,7 +194,7 @@
       body: JSON.stringify({ ...payload, passcode: settings?.code || "", language: settings?.lang || "English", level: progress.day + 1 })
     });
     const data = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(data.error || "network");
+    if (!r.ok) throw new Error(data.detail ? `${data.error}: ${data.detail}` : (data.error || `http_${r.status}`));
     return data;
   }
 
@@ -261,7 +261,13 @@
     try { await api({ action: "ping" }); store.set("settings", settings); goHome(); }
     catch (e) {
       settings = prev;
-      $("setup-err").textContent = e.message === "wrong_passcode" ? "Wrong passcode." : "Could not reach the teacher. Check the internet.";
+      const m = e.message;
+      $("setup-err").textContent =
+        m === "wrong_passcode" ? "Wrong passcode." :
+        m === "missing_api_key" ? "Server problem: ANTHROPIC_API_KEY is not set on Vercel (add it, then redeploy)." :
+        m === "http_404" || m === "http_405" || m === "http_501" ? "Teacher server not found. Open the app from your Vercel link (or npx vercel dev), not the file itself." :
+        /^Failed to fetch|NetworkError|Load failed/i.test(m) ? "No internet connection, or the page was opened as a file." :
+        `Could not reach the teacher (${m}).`;
       $("setup-err").classList.remove("hidden");
     }
     $("setup-go").disabled = false; $("setup-go").textContent = "Save";
@@ -321,8 +327,9 @@
       L = { idx, items: window.LESSONS[idx].phrases.map((en, i) => ({ en, ...tr[i] })) };
       await lessonFlow(my);
     } catch (e) {
+      console.error(e);
       if (my !== run) return;
-      $("status").innerHTML = `<span class="err">${e.message === "wrong_passcode" ? "Passcode changed — open Settings." : "No connection. Please try again."}</span>`;
+      $("status").innerHTML = `<span class="err">${e.message === "wrong_passcode" ? "Passcode changed — open Settings." : "Could not start: " + esc(e.message)}</span>`;
     }
   };
 

@@ -16,9 +16,9 @@ Progress, streak and translations are saved on her phone.
 
 1. Put this folder in a GitHub repo (or run `npx vercel` inside it).
 2. In Vercel → Project → Settings → Environment Variables, add:
-   - `ANTHROPIC_API_KEY` — from console.anthropic.com (required)
+   - `ANTHROPIC_API_KEY` — from console.anthropic.com, **or** `MINIMAX_API_KEY` — from platform.minimax.io (one is required)
    - `APP_PASSCODE` — any word you choose (recommended, so strangers can't use your API credits)
-   - `CLAUDE_MODEL` — optional, defaults to `claude-haiku-5-5` (cheap and fast)
+   - `AI_MODEL` — optional. Defaults: `claude-haiku-5-5` for Claude, `MiniMax-M4-Highspeed` for MiniMax
 3. Deploy. No build step needed.
 
 ## Set up her phone

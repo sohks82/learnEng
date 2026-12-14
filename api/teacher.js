@@ -1,7 +1,11 @@
 // Vercel serverless function: the AI teacher's brain.
-// Needs env var ANTHROPIC_API_KEY. Optional: APP_PASSCODE (recommended), CLAUDE_MODEL.
+// Needs ONE of: ANTHROPIC_API_KEY (Claude) or MINIMAX_API_KEY (MiniMax).
+// Optional: APP_PASSCODE (recommended), AI_MODEL to choose a different model.
 
-const MODEL = process.env.CLAUDE_MODEL || "claude-haiku-5-5";
+const USE_MINIMAX = !process.env.ANTHROPIC_API_KEY && !!process.env.MINIMAX_API_KEY;
+const API_KEY = process.env.ANTHROPIC_API_KEY || process.env.MINIMAX_API_KEY;
+const API_URL = USE_MINIMAX ? "https://api.minimax.io/anthropic/v1/messages" : "https://api.anthropic.com/v1/messages";
+const MODEL = process.env.AI_MODEL || process.env.CLAUDE_MODEL || (USE_MINIMAX ? "MiniMax-M4-Highspeed" : "claude-haiku-5-5");
 const clip = (s, n = 300) => String(s ?? "").slice(0, n);
 
 export default async function handler(req, res) {
@@ -15,7 +19,7 @@ export default async function handler(req, res) {
 
   const code = process.env.APP_PASSCODE;
   if (code && body.passcode !== code) return res.status(401).json({ error: "wrong_passcode" });
-  if (!process.env.ANTHROPIC_API_KEY) return res.status(500).json({ error: "missing_api_key" });
+  if (!API_KEY) return res.status(500).json({ error: "missing_api_key" });
   if (body.action === "ping") return res.status(200).json({ ok: true });
 
   const language = clip(body.language || "English", 40);
@@ -130,16 +134,15 @@ function buildTask(body, language, level) {
 }
 
 async function askClaude(system, user, maxTokens) {
-  const r = await fetch("https://api.anthropic.com/v1/messages", {
+  const headers = { "anthropic-version": "2023-06-01", "content-type": "application/json" };
+  if (USE_MINIMAX) headers.authorization = `Bearer ${API_KEY}`; else headers["x-api-key"] = API_KEY;
+  const r = await fetch(API_URL, {
     method: "POST",
-    headers: {
-      "x-api-key": process.env.ANTHROPIC_API_KEY,
-      "anthropic-version": "2023-06-01",
-      "content-type": "application/json"
-    },
+    headers,
     body: JSON.stringify({
       model: MODEL,
-      max_tokens: maxTokens,
+      // MiniMax models think before answering, so leave room for that
+      max_tokens: USE_MINIMAX ? maxTokens + 4000 : maxTokens,
       system,
       messages: [{ role: "user", content: user }]
     })
