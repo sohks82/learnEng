@@ -5,7 +5,7 @@
 const USE_MINIMAX = !process.env.ANTHROPIC_API_KEY && !!process.env.MINIMAX_API_KEY;
 const API_KEY = process.env.ANTHROPIC_API_KEY || process.env.MINIMAX_API_KEY;
 const API_URL = USE_MINIMAX ? "https://api.minimax.io/anthropic/v1/messages" : "https://api.anthropic.com/v1/messages";
-const MODEL = process.env.AI_MODEL || process.env.CLAUDE_MODEL || (USE_MINIMAX ? "MiniMax-M4-Highspeed" : "claude-haiku-5-5");
+let MODEL = process.env.AI_MODEL || process.env.CLAUDE_MODEL || (USE_MINIMAX ? "MiniMax-M3" : "claude-haiku-5-5");
 const clip = (s, n = 300) => String(s ?? "").slice(0, n);
 
 export default async function handler(req, res) {
@@ -133,7 +133,15 @@ function buildTask(body, language, level) {
   }
 }
 
-async function askClaude(system, user, maxTokens) {
+// If the provider rejects the model name, ask it which models this key can use and switch to one.
+async function pickAvailableModel(headers) {
+  const r = await fetch(API_URL.replace(/messages$/, "models"), { headers });
+  const data = await r.json().catch(() => null);
+  const ids = ((data && data.data) || []).map(m => m.id).filter(Boolean);
+  return ids.find(id => /M3/i.test(id)) || ids[0] || null;
+}
+
+async function askClaude(system, user, maxTokens, retried = false) {
   const headers = { "anthropic-version": "2023-06-01", "content-type": "application/json" };
   if (USE_MINIMAX) headers.authorization = `Bearer ${API_KEY}`; else headers["x-api-key"] = API_KEY;
   const r = await fetch(API_URL, {
@@ -148,7 +156,14 @@ async function askClaude(system, user, maxTokens) {
     })
   });
   const data = await r.json().catch(() => null);
-  if (!r.ok) throw new Error((data && data.error && data.error.message) || `HTTP ${r.status}`);
+  if (!r.ok) {
+    const msg = (data && data.error && data.error.message) || `HTTP ${r.status}`;
+    if (!retried && /model/i.test(msg)) {
+      const other = await pickAvailableModel(headers).catch(() => null);
+      if (other && other !== MODEL) { MODEL = other; return askClaude(system, user, maxTokens, true); }
+    }
+    throw new Error(msg);
+  }
   const text = ((data && data.content) || []).filter(b => b.type === "text").map(b => b.text).join("");
   const start = text.indexOf("{");
   const end = text.lastIndexOf("}");
