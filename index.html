@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6efe9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Clinic English</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f6efe9; --card: #fffaf6; --ink: #2e2622; --soft: #7a6a61;
+    --rose: #c9786b; --rose-ink: #fff; --sage: #6f9a82; --amber: #d39b4a;
+    --line: #eaded5; --shadow: 0 10px 30px rgba(80, 50, 35, .08);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); }
+  body { font-family: "Nunito Sans", system-ui, sans-serif; font-size: 18px; line-height: 1.45; min-height: 100dvh; }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 20px 16px 40px; min-height: 100dvh; display: flex; flex-direction: column; }
+  h1, h2, .serif { font-family: "Fraunces", Georgia, serif; font-weight: 600; letter-spacing: -.01em; }
+  h1 { font-size: 30px; margin: 8px 0 4px; }
+  h2 { font-size: 24px; margin: 0 0 8px; }
+  .muted { color: var(--soft); }
+  .small { font-size: 15px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 22px; box-shadow: var(--shadow); }
+  .stack > * + * { margin-top: 14px; }
+  .hidden { display: none !important; }
+  button { font: inherit; cursor: pointer; border: 0; }
+  .btn { width: 100%; padding: 18px; border-radius: 16px; font-weight: 700; font-size: 19px; background: var(--rose); color: var(--rose-ink); }
+  .btn:active { transform: scale(.98); }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
+  .btn.sage { background: var(--sage); }
+  .btn[disabled] { opacity: .5; }
+  .row { display: flex; gap: 10px; }
+  .row > * { flex: 1; }
+  label { font-weight: 700; display: block; margin-bottom: 6px; }
+  select, input { width: 100%; font: inherit; padding: 14px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .chip { font-size: 14px; font-weight: 700; color: var(--soft); background: var(--card); border: 1px solid var(--line); padding: 6px 12px; border-radius: 99px; }
+  .link { background: none; color: var(--soft); font-size: 15px; text-decoration: underline; padding: 6px; }
+  .bar { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; background: var(--sage); width: 0; transition: width .4s; }
+  .phrase { font-family: "Fraunces", Georgia, serif; font-size: 30px; line-height: 1.2; margin: 6px 0; }
+  .phrase.small { font-size: 24px; }
+  .trans { font-size: 20px; }
+  .sound { font-size: 16px; color: var(--soft); background: #f3e9e1; padding: 8px 12px; border-radius: 12px; display: inline-block; }
+  .label { text-transform: uppercase; font-size: 12px; letter-spacing: .08em; font-weight: 700; color: var(--soft); }
+  .mic { width: 96px; height: 96px; border-radius: 50%; background: var(--rose); color: #fff; display: grid; place-items: center; margin: 6px auto 0; box-shadow: 0 8px 24px rgba(201,120,107,.35); }
+  .mic svg { width: 40px; height: 40px; }
+  .mic.on { animation: pulse 1.2s infinite; background: #b35f53; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(201,120,107,.55); } 100% { box-shadow: 0 0 0 22px rgba(201,120,107,0); } }
+  .status { text-align: center; min-height: 26px; font-weight: 700; }
+  .feedback { border-radius: 16px; padding: 14px 16px; }
+  .feedback.good { background: #e6f1ea; }
+  .feedback.close { background: #f8ecd8; }
+  .feedback.retry { background: #f7e1dc; }
+  .heard { font-size: 15px; color: var(--soft); }
+  .bubble { padding: 12px 14px; border-radius: 16px; max-width: 88%; }
+  .bubble.c { background: #fff; border: 1px solid var(--line); }
+  .bubble.a { background: #f3e2dc; margin-left: auto; }
+  .chat { display: flex; flex-direction: column; gap: 10px; max-height: 42dvh; overflow-y: auto; padding: 2px; }
+  .hero { text-align: center; padding: 8px 0 4px; }
+  .hero .big { font-size: 56px; line-height: 1; }
+  .err { color: #a2463a; font-weight: 700; }
+  .center { text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- SETUP -->
+  <section id="s-setup" class="hidden stack">
+    <h1>Clinic English</h1>
+    <p class="muted">English for the aesthetics clinic. Your teacher speaks first — you just listen and repeat.</p>
+    <div class="card stack">
+      <div>
+        <label for="lang">Her language</label>
+        <select id="lang"></select>
+      </div>
+      <div>
+        <label for="code">Passcode</label>
+        <input id="code" type="password" autocomplete="off" placeholder="From the person who set this up">
+      </div>
+      <p id="setup-err" class="err small hidden"></p>
+      <button class="btn" id="setup-go">Save</button>
+    </div>
+  </section>
+
+  <!-- HOME -->
+  <section id="s-home" class="hidden stack">
+    <div class="top">
+      <span class="chip" id="streak">🔥 0 days</span>
+      <button class="link" id="to-setup">Settings</button>
+    </div>
+    <div class="hero">
+      <div class="big">🌸</div>
+      <h1 id="home-greet">Hello!</h1>
+      <p class="muted" id="home-week"></p>
+    </div>
+    <div class="card stack">
+      <div class="label" id="home-day">Today</div>
+      <h2 id="home-title"></h2>
+      <div class="bar"><i id="home-bar"></i></div>
+      <p class="muted small" id="home-sub">5 phrases · about 15 minutes</p>
+      <button class="btn" id="start-lesson">▶ Start today's lesson</button>
+    </div>
+    <div class="card stack">
+      <div class="label">Practice talking</div>
+      <h2 id="rp-title-home"></h2>
+      <p class="muted small">Your teacher plays a customer. You answer.</p>
+      <button class="btn sage" id="start-rp">▶ Start conversation</button>
+    </div>
+    <p class="muted small center" id="mic-warn"></p>
+  </section>
+
+  <!-- LESSON -->
+  <section id="s-lesson" class="hidden stack">
+    <div class="top">
+      <button class="link" id="lesson-exit">✕ Stop</button>
+      <span class="chip" id="lesson-step">1 / 5</span>
+    </div>
+    <div class="bar"><i id="lesson-bar"></i></div>
+    <div class="card stack" id="phrase-card">
+      <div class="label" id="phase-label">Listen</div>
+      <div class="phrase" id="p-en"></div>
+      <div class="trans" id="p-tr"></div>
+      <div><span class="sound" id="p-sound"></span></div>
+    </div>
+    <div class="status" id="status"></div>
+    <button class="mic" id="mic" aria-label="Speak">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+    </button>
+    <div id="fb" class="feedback hidden"></div>
+    <div class="row">
+      <button class="btn ghost" id="hear">🔊 Hear again</button>
+      <button class="btn ghost" id="skip">Next ›</button>
+    </div>
+  </section>
+
+  <!-- ROLE-PLAY -->
+  <section id="s-rp" class="hidden stack">
+    <div class="top">
+      <button class="link" id="rp-exit">✕ Stop</button>
+      <span class="chip" id="rp-turn">Conversation</span>
+    </div>
+    <h2 id="rp-title"></h2>
+    <div class="chat" id="chat"></div>
+    <div class="card stack" id="rp-help">
+      <div class="label">You can say</div>
+      <div class="phrase small" id="rp-hint"></div>
+      <button class="link" id="rp-hint-hear" style="padding-left:0">🔊 Hear it</button>
+    </div>
+    <div class="status" id="rp-status"></div>
+    <button class="mic" id="rp-mic" aria-label="Speak">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+    </button>
+    <div id="rp-fb" class="feedback hidden"></div>
+  </section>
+
+  <!-- DONE -->
+  <section id="s-done" class="hidden stack">
+    <div class="hero">
+      <div class="big">🎉</div>
+      <h1 id="done-title">Well done!</h1>
+      <p class="muted" id="done-sub"></p>
+    </div>
+    <button class="btn sage" id="done-rp">▶ Practice a conversation</button>
+    <button class="btn ghost" id="done-home">Back home</button>
+  </section>
+
+</div>
+
+<script src="lessons.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+  };
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const today = () => new Date().toLocaleDateString("en-CA");
+  const show = id => { document.querySelectorAll("section").forEach(s => s.classList.add("hidden")); $(id).classList.remove("hidden"); window.scrollTo(0, 0); };
+
+  let settings = store.get("settings", null);
+  let progress = store.get("progress", { day: 0, streak: 0, last: null, rp: 0 });
+  let run = 0; // bump to cancel a running flow
+
+  // ---------- API ----------
+  async function api(payload) {
+    const r = await fetch("/api/teacher", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ ...payload, passcode: settings?.code || "", language: settings?.lang || "English", level: progress.day + 1 })
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || "network");
+    return data;
+  }
+
+  // ---------- Voice out ----------
+  const synth = window.speechSynthesis;
+  let voices = [];
+  const loadVoices = () => { voices = synth ? synth.getVoices() : []; };
+  if (synth) { loadVoices(); synth.onvoiceschanged = loadVoices; }
+  function pickVoice(lang) {
+    const base = lang.split("-")[0].toLowerCase();
+    const list = voices.filter(v => v.lang.toLowerCase().replace("_", "-").startsWith(base));
+    return list.find(v => v.lang.replace("_", "-") === lang) || list.find(v => /natural|premium|enhanced|google/i.test(v.name)) || list[0] || null;
+  }
+  function speak(text, lang = "en-US", rate = 0.85) {
+    return new Promise(resolve => {
+      if (!synth || !text) return resolve(false);
+      const v = pickVoice(lang);
+      if (lang !== "en-US" && !v) return resolve(false);
+      synth.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = lang; u.rate = rate; if (v) u.voice = v;
+      const done = () => resolve(true);
+      u.onend = done; u.onerror = done;
+      setTimeout(done, 1500 + text.length * 140); // safety for engines that never fire onend
+      synth.speak(u);
+    });
+  }
+  const herLangCode = () => (window.LANGUAGES.find(l => l.name === settings?.lang) || {}).code;
+
+  // ---------- Voice in ----------
+  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  function listen(statusEl, micEl) {
+    return new Promise(resolve => {
+      if (!Rec) return resolve({ heard: "", alts: [], error: "unsupported" });
+      const r = new Rec();
+      r.lang = "en-US"; r.interimResults = false; r.maxAlternatives = 3; r.continuous = false;
+      let finished = false;
+      const end = out => { if (finished) return; finished = true; micEl.classList.remove("on"); try { r.stop(); } catch {} resolve(out); };
+      r.onresult = e => {
+        const res = e.results[0];
+        const all = Array.from(res).map(a => a.transcript.trim());
+        end({ heard: all[0] || "", alts: all.slice(1) });
+      };
+      r.onerror = e => end({ heard: "", alts: [], error: e.error });
+      r.onend = () => end({ heard: "", alts: [], error: "no-speech" });
+      micEl.classList.add("on");
+      statusEl.textContent = "🎤 Speak now…";
+      try { r.start(); } catch { end({ heard: "", alts: [], error: "start" }); }
+      setTimeout(() => end({ heard: "", alts: [], error: "timeout" }), 12000);
+    });
+  }
+
+  // ---------- Setup ----------
+  function initSetup() {
+    $("lang").innerHTML = window.LANGUAGES.map(l => `<option>${l.name}</option>`).join("");
+    if (settings) { $("lang").value = settings.lang; $("code").value = settings.code || ""; }
+    show("s-setup");
+  }
+  $("setup-go").onclick = async () => {
+    const prev = settings;
+    settings = { lang: $("lang").value, code: $("code").value.trim() };
+    $("setup-err").classList.add("hidden");
+    $("setup-go").disabled = true; $("setup-go").textContent = "Checking…";
+    try { await api({ action: "ping" }); store.set("settings", settings); goHome(); }
+    catch (e) {
+      settings = prev;
+      $("setup-err").textContent = e.message === "wrong_passcode" ? "Wrong passcode." : "Could not reach the teacher. Check the internet.";
+      $("setup-err").classList.remove("hidden");
+    }
+    $("setup-go").disabled = false; $("setup-go").textContent = "Save";
+  };
+  $("to-setup").onclick = initSetup;
+
+  // ---------- Home ----------
+  function goHome() {
+    run++; synth && synth.cancel();
+    const L = window.LESSONS, i = Math.min(progress.day, L.length - 1), lesson = L[i];
+    const finished = progress.day >= L.length;
+    const doneToday = progress.last === today();
+    // streak breaks if a day was missed
+    if (progress.last) {
+      const gap = Math.round((new Date(today()) - new Date(progress.last)) / 864e5);
+      if (gap > 1) { progress.streak = 0; store.set("progress", progress); }
+    }
+    $("streak").textContent = `🔥 ${progress.streak} day${progress.streak === 1 ? "" : "s"}`;
+    const h = new Date().getHours();
+    $("home-greet").textContent = h < 12 ? "Good morning!" : h < 18 ? "Good afternoon!" : "Good evening!";
+    $("home-week").textContent = finished ? "All 20 lessons done — review any time" : `Week ${lesson.week} of 4`;
+    $("home-day").textContent = finished ? "Review" : doneToday ? `Day ${i + 1} · next lesson` : `Today · Day ${i + 1} of ${L.length}`;
+    $("home-title").textContent = finished ? L[reviewIndex()].title : lesson.title;
+    $("home-bar").style.width = `${Math.min(100, progress.day / L.length * 100)}%`;
+    $("home-sub").textContent = doneToday ? "You already practised today. More is great!" : "5 phrases · about 15 minutes";
+    $("rp-title-home").textContent = scenario().title;
+    $("mic-warn").textContent = Rec ? "" : "⚠️ This browser can't hear you. Please open the app in Chrome (Android) or Safari (iPhone).";
+    show("s-home");
+  }
+  const reviewIndex = () => Math.floor(Math.random() * window.LESSONS.length);
+  const scenario = () => window.SCENARIOS[progress.rp % window.SCENARIOS.length];
+
+  // ---------- Lesson ----------
+  let L = null, step = 0;
+  async function getTranslations(idx) {
+    const key = `tr:${settings.lang}:${idx}`;
+    const cached = store.get(key, null);
+    if (cached && cached.length === window.LESSONS[idx].phrases.length) return cached;
+    const out = await api({ action: "translate", phrases: window.LESSONS[idx].phrases });
+    const items = (out.items || []).map(x => ({ text: x.text || "", sound: x.sound || "" }));
+    store.set(key, items);
+    return items;
+  }
+
+  $("start-lesson").onclick = async () => {
+    // unlock audio on iOS with a gesture
+    speak(" ", "en-US", 1);
+    const idx = progress.day >= window.LESSONS.length ? reviewIndex() : progress.day;
+    const my = ++run;
+    show("s-lesson");
+    setCard("Getting ready…", "", "", "");
+    $("status").textContent = "";
+    $("fb").classList.add("hidden");
+    try {
+      const tr = await getTranslations(idx);
+      if (my !== run) return;
+      L = { idx, items: window.LESSONS[idx].phrases.map((en, i) => ({ en, ...tr[i] })) };
+      await lessonFlow(my);
+    } catch (e) {
+      if (my !== run) return;
+      $("status").innerHTML = `<span class="err">${e.message === "wrong_passcode" ? "Passcode changed — open Settings." : "No connection. Please try again."}</span>`;
+    }
+  };
+
+  function setCard(label, en, tr, sound) {
+    $("phase-label").textContent = label;
+    $("p-en").textContent = en;
+    $("p-tr").textContent = tr;
+    $("p-sound").textContent = sound;
+    $("p-sound").parentElement.classList.toggle("hidden", !sound);
+  }
+
+  async function introduce(item, my) {
+    setCard("Listen", item.en, item.text, item.sound);
+    $("status").textContent = "🔊 Listen…";
+    await speak(item.en, "en-US", 0.8); if (my !== run) return;
+    await sleep(400);
+    const hc = herLangCode();
+    if (hc && item.text) { await speak(item.text, hc, 0.95); if (my !== run) return; await sleep(300); }
+    await speak(item.en, "en-US", 0.75);
+  }
+
+  // one attempt loop for a phrase; quiz=true hides the English until answered
+  async function practise(item, my, quiz) {
+    for (let tries = 1; tries <= 3; tries++) {
+      if (my !== run) return;
+      $("phase-label").textContent = quiz ? "Say it in English" : "Your turn";
+      const r = await listenOnce(my);
+      if (my !== run) return;
+      if (r === "manual") return;
+      if (!r.heard) {
+        $("status").textContent = r.error === "not-allowed" ? "Please allow the microphone." : "I didn't hear you. Tap the mic 🎤";
+        await waitForMic(my); continue;
+      }
+      $("status").textContent = "…";
+      let fb;
+      try { fb = await api({ action: "check", target: item.en, heard: r.heard, alternatives: r.alts }); }
+      catch { fb = { result: "close", message: "", focus_words: [] }; }
+      if (my !== run) return;
+      showFeedback(fb, r.heard);
+      if (quiz) setCard("Answer", item.en, item.text, item.sound);
+      const hc = herLangCode();
+      if (fb.result === "good") {
+        $("status").textContent = "⭐ Great!";
+        await speak("Great job!", "en-US", 0.95);
+        await sleep(700); return;
+      }
+      if (hc && fb.message) await speak(fb.message, hc, 0.95);
+      if (my !== run) return;
+      if (tries < 3) {
+        $("status").textContent = "Listen and try again";
+        await speak(item.en, "en-US", 0.7);
+      } else {
+        $("status").textContent = "Good try! Let's keep going.";
+        await sleep(1500);
+      }
+    }
+  }
+
+  let micResolver = null;
+  function waitForMic(my) { return new Promise(res => { micResolver = res; }); }
+  async function listenOnce(my) {
+    $("status").textContent = "🎤 Speak now…";
+    return listen($("status"), $("mic"));
+  }
+  $("mic").onclick = () => { if (micResolver) { const r = micResolver; micResolver = null; r(); } };
+
+  function showFeedback(fb, heard) {
+    const el = $("fb");
+    el.className = `feedback ${fb.result || "close"}`;
+    const icon = fb.result === "good" ? "✅" : fb.result === "retry" ? "🔁" : "👍";
+    el.innerHTML = `<div><b>${icon}</b> ${esc(fb.message || "")}</div>` +
+      (fb.focus_words && fb.focus_words.length ? `<div class="small" style="margin-top:6px">Practise: <b>${fb.focus_words.map(esc).join(", ")}</b></div>` : "") +
+      `<div class="heard" style="margin-top:6px">I heard: “${esc(heard)}”</div>`;
+  }
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  async function lessonFlow(my) {
+    const n = L.items.length;
+    // part 1: learn each phrase
+    for (step = 0; step < n; step++) {
+      if (my !== run) return;
+      $("lesson-step").textContent = `${step + 1} / ${n}`;
+      $("lesson-bar").style.width = `${step / (n * 2) * 100}%`;
+      $("fb").classList.add("hidden");
+      await introduce(L.items[step], my);
+      await practise(L.items[step], my, false);
+    }
+    // part 2: quick quiz from her language
+    if (my !== run) return;
+    setCard("Quiz time", "Now I say it in your language. You say it in English.", "", "");
+    $("fb").classList.add("hidden");
+    await speak("Quiz time!", "en-US", 0.9);
+    await sleep(800);
+    const order = [...L.items].sort(() => Math.random() - 0.5);
+    for (let q = 0; q < order.length; q++) {
+      if (my !== run) return;
+      step = q;
+      $("lesson-step").textContent = `Quiz ${q + 1} / ${n}`;
+      $("lesson-bar").style.width = `${(n + q) / (n * 2) * 100}%`;
+      $("fb").classList.add("hidden");
+      const it = order[q];
+      setCard("Say it in English", "", it.text, "");
+      const hc = herLangCode();
+      if (hc) await speak(it.text, hc, 0.95);
+      await practise(it, my, true);
+    }
+    if (my !== run) return;
+    finishLesson();
+  }
+
+  // manual controls
+  $("hear").onclick = () => { if (L && L.items[step]) speak(L.items[step].en, "en-US", 0.7); };
+  $("skip").onclick = () => {
+    // cancel the current flow and continue from the next step
+    if (!L) return;
+    const my = ++run; synth && synth.cancel(); micResolver = null;
+    const next = step + 1;
+    (async () => {
+      const n = L.items.length;
+      for (step = next; step < n; step++) {
+        if (my !== run) return;
+        $("lesson-step").textContent = `${step + 1} / ${n}`;
+        $("lesson-bar").style.width = `${step / (n * 2) * 100}%`;
+        $("fb").classList.add("hidden");
+        await introduce(L.items[step], my);
+        await practise(L.items[step], my, false);
+      }
+      if (my !== run) return;
+      finishLesson();
+    })();
+  };
+  $("lesson-exit").onclick = goHome;
+
+  function finishLesson() {
+    if (progress.last !== today()) {
+      const gap = progress.last ? Math.round((new Date(today()) - new Date(progress.last)) / 864e5) : 99;
+      progress.streak = gap === 1 ? progress.streak + 1 : 1;
+      progress.last = today();
+    }
+    if (L.idx === progress.day && progress.day < window.LESSONS.length) progress.day++;
+    store.set("progress", progress);
+    $("done-title").textContent = "Well done!";
+    $("done-sub").textContent = `You finished “${window.LESSONS[L.idx].title}”. See you tomorrow!`;
+    show("s-done");
+    speak("Well done! See you tomorrow.", "en-US", 0.9);
+  }
+  $("done-home").onclick = goHome;
+  $("done-rp").onclick = () => $("start-rp").click();
+
+  // ---------- Role-play ----------
+  let RP = null;
+  const MAX_TURNS = 6;
+  function bubble(role, text, sub) {
+    const d = document.createElement("div");
+    d.className = `bubble ${role === "customer" ? "c" : "a"}`;
+    d.innerHTML = `<div>${esc(text)}</div>` + (sub ? `<div class="small muted" style="margin-top:4px">${esc(sub)}</div>` : "");
+    $("chat").appendChild(d); $("chat").scrollTop = $("chat").scrollHeight;
+  }
+  $("start-rp").onclick = async () => {
+    speak(" ", "en-US", 1);
+    const my = ++run;
+    const sc = scenario();
+    RP = { sc, history: [], turns: 0 };
+    $("chat").innerHTML = ""; $("rp-fb").classList.add("hidden"); $("rp-back")?.remove();
+    $("rp-title").textContent = sc.title;
+    $("rp-help").classList.add("hidden");
+    $("rp-status").textContent = "Getting ready…";
+    show("s-rp");
+    try {
+      const r = await api({ action: "roleplay_start", scenario: sc.desc });
+      if (my !== run) return;
+      await customerSays(r, my);
+      await rpLoop(my);
+    } catch { if (my === run) $("rp-status").innerHTML = `<span class="err">No connection. Please try again.</span>`; }
+  };
+  async function customerSays(r, my) {
+    RP.history.push({ role: "customer", text: r.customer });
+    bubble("customer", r.customer, r.translation);
+    $("rp-hint").textContent = r.hint || "";
+    $("rp-help").classList.toggle("hidden", !r.hint);
+    $("rp-status").textContent = "🔊 Customer is talking…";
+    await speak(r.customer, "en-US", 0.85);
+  }
+  let rpMicResolver = null;
+  $("rp-mic").onclick = () => { if (rpMicResolver) { const r = rpMicResolver; rpMicResolver = null; r(); } };
+  $("rp-hint-hear").onclick = () => speak($("rp-hint").textContent, "en-US", 0.75);
+  async function rpLoop(my) {
+    while (my === run) {
+      $("rp-turn").textContent = `Turn ${RP.turns + 1} / ${MAX_TURNS}`;
+      const r = await listen($("rp-status"), $("rp-mic"));
+      if (my !== run) return;
+      if (!r.heard) {
+        $("rp-status").textContent = r.error === "not-allowed" ? "Please allow the microphone." : "I didn't hear you. Tap the mic 🎤";
+        await new Promise(res => { rpMicResolver = res; });
+        continue;
+      }
+      bubble("assistant", r.heard);
+      RP.history.push({ role: "assistant", text: r.heard });
+      RP.turns++;
+      $("rp-status").textContent = "…";
+      let out;
+      try { out = await api({ action: "roleplay_turn", scenario: RP.sc.desc, history: RP.history, turns_left: MAX_TURNS - RP.turns }); }
+      catch { $("rp-status").innerHTML = `<span class="err">No connection. Tap the mic to try again.</span>`; await new Promise(res => { rpMicResolver = res; }); RP.history.pop(); continue; }
+      if (my !== run) return;
+      const fb = $("rp-fb");
+      fb.className = `feedback ${out.ok ? "good" : "close"}`;
+      fb.innerHTML = `<div>${out.ok ? "✅" : "👍"} ${esc(out.feedback || "")}</div>` +
+        (out.better ? `<div style="margin-top:6px">Better: <b>${esc(out.better)}</b></div>` : "");
+      const hc = herLangCode();
+      if (hc && out.feedback) await speak(out.feedback, hc, 0.95);
+      if (out.better) { await speak(out.better, "en-US", 0.75); }
+      if (my !== run) return;
+      await sleep(400);
+      await customerSays(out, my);
+      if (out.done || RP.turns >= MAX_TURNS) {
+        progress.rp++; store.set("progress", progress);
+        $("rp-help").classList.add("hidden");
+        $("rp-status").textContent = "🎉 Conversation finished!";
+        $("rp-turn").textContent = "Done";
+        const b = document.createElement("button");
+        b.id = "rp-back"; b.className = "btn ghost"; b.textContent = "Back home"; b.onclick = goHome;
+        $("rp-fb").after(b);
+        return;
+      }
+    }
+  }
+  $("rp-exit").onclick = goHome;
+
+  // ---------- Boot ----------
+  if (!settings) initSetup(); else goHome();
+})();
+</script>
+</body>
+</html>
